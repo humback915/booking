@@ -1,0 +1,220 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7.2-alpine
+    container_name: booking-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass booking_redis_pass
+    volumes:
+      - redis-data:/data
+
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: booking-zipkin
+    ports:
+      - "9411:9411"
+
+  prometheus:
+    image: prom/prometheus:v2.50.1
+    container_name: booking-prometheus
+    volumes:
+      - ./prometheus:/etc/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    ports:
+      - "9090:9090"
+    depends_on:
+      - auth-service
+      - booking-service
+      - concert-service
+      - gateway
+      - payment-service
+      - queue-service
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: booking-grafana
+    volumes:
+      - ./grafana/provisioning/:/etc/grafana/provisioning/
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  mysql-auth:
+    image: mysql:8.0
+    container_name: booking-mysql-auth
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: auth_db
+      MYSQL_USER: auth_user
+      MYSQL_PASSWORD: auth_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-auth-data:/var/lib/mysql
+
+  mysql-concert:
+    image: mysql:8.0
+    container_name: booking-mysql-concert
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: concert_db
+      MYSQL_USER: concert_user
+      MYSQL_PASSWORD: concert_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-concert-data:/var/lib/mysql
+
+  mysql-booking:
+    image: mysql:8.0
+    container_name: booking-mysql-booking
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: booking_db
+      MYSQL_USER: booking_user
+      MYSQL_PASSWORD: booking_pass
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql-booking-data:/var/lib/mysql
+
+  mysql-payment:
+    image: mysql:8.0
+    container_name: booking-mysql-payment
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: payment_db
+      MYSQL_USER: payment_user
+      MYSQL_PASSWORD: payment_pass
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql-payment-data:/var/lib/mysql
+
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile # Assuming a Dockerfile exists or will be created
+    container_name: booking-auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_ZIPKIN_BASE_URL: http://zipkin:9411
+      SPRING_PROMETHEUS_WEB_EXPOSURE_INCLUDE: "health,prometheus"
+      SPRING_R2DBC_URL: r2dbc:mysql://mysql-auth:3306/auth_db
+      SPRING_FLYWAY_URL: jdbc:mysql://mysql-auth:3306/auth_db
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: booking_redis_pass
+    depends_on:
+      - mysql-auth
+      - redis
+      - zipkin
+
+  booking-service:
+    build:
+      context: ./booking-service
+      dockerfile: Dockerfile
+    container_name: booking-booking-service
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_ZIPKIN_BASE_URL: http://zipkin:9411
+      SPRING_PROMETHEUS_WEB_EXPOSURE_INCLUDE: "health,prometheus"
+      SPRING_R2DBC_URL: r2dbc:mysql://mysql-booking:3306/booking_db
+      SPRING_FLYWAY_URL: jdbc:mysql://mysql-booking:3306/booking_db
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: booking_redis_pass
+    depends_on:
+      - mysql-booking
+      - redis
+      - zipkin
+
+  concert-service:
+    build:
+      context: ./concert-service
+      dockerfile: Dockerfile
+    container_name: booking-concert-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_ZIPKIN_BASE_URL: http://zipkin:9411
+      SPRING_PROMETHEUS_WEB_EXPOSURE_INCLUDE: "health,prometheus"
+      SPRING_R2DBC_URL: r2dbc:mysql://mysql-concert:3306/concert_db
+      SPRING_FLYWAY_URL: jdbc:mysql://mysql-concert:3306/concert_db
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: booking_redis_pass
+    depends_on:
+      - mysql-concert
+      - redis
+      - zipkin
+
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: booking-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_ZIPKIN_BASE_URL: http://zipkin:9411
+      SPRING_PROMETHEUS_WEB_EXPOSURE_INCLUDE: "health,prometheus"
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: booking_redis_pass
+    depends_on:
+      - redis
+      - zipkin
+      - auth-service
+      - booking-service
+      - concert-service
+      - payment-service
+      - queue-service # Depends on all services it routes to
+
+  payment-service:
+    build:
+      context: ./payment-service
+      dockerfile: Dockerfile
+    container_name: booking-payment-service
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_ZIPKIN_BASE_URL: http://zipkin:9411
+      SPRING_PROMETHEUS_WEB_EXPOSURE_INCLUDE: "health,prometheus"
+      SPRING_R2DBC_URL: r2dbc:mysql://mysql-payment:3306/payment_db
+      SPRING_FLYWAY_URL: jdbc:mysql://mysql-payment:3306/payment_db
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: booking_redis_pass
+    depends_on:
+      - mysql-payment
+      - redis
+      - zipkin
+
+  queue-service:
+    build:
+      context: ./queue-service
+      dockerfile: Dockerfile
+    container_name: booking-queue-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_ZIPKIN_BASE_URL: http://zipkin:9411
+      SPRING_PROMETHEUS_WEB_EXPOSURE_INCLUDE: "health,prometheus"
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: booking_redis_pass
+    depends_on:
+      - redis
+      - zipkin
+
+volumes:
+  redis-data:
+  mysql-auth-data:
+  mysql-concert-data:
+  mysql-booking-data:
+  mysql-payment-data:

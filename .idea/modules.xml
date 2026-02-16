@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/auth-service/concert-booking.auth-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/auth-service/concert-booking.auth-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/booking-service/concert-booking.booking-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/booking-service/concert-booking.booking-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/common/concert-booking.common.main.iml" filepath="$PROJECT_DIR$/.idea/modules/common/concert-booking.common.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/concert-service/concert-booking.concert-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/concert-service/concert-booking.concert-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/gateway/concert-booking.gateway.main.iml" filepath="$PROJECT_DIR$/.idea/modules/gateway/concert-booking.gateway.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/payment-service/concert-booking.payment-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/payment-service/concert-booking.payment-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/queue-service/concert-booking.queue-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/queue-service/concert-booking.queue-service.main.iml" />
+    </modules>
+  </component>
+</project>

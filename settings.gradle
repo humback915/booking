@@ -1,0 +1,9 @@
+rootProject.name = 'concert-booking'
+
+include 'common'
+include 'gateway'
+include 'auth-service'
+include 'concert-service'
+include 'queue-service'
+include 'booking-service'
+include 'payment-service'
