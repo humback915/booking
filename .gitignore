@@ -1,0 +1,66 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+
+# Eclipse
+.metadata/
+.apt_generated/
+.factorypath/
+.sts4-cache/
+
+# VS Code
+.vscode/
+
+# Build artifacts
+build/
+.gradle/
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.log
+!gradle/wrapper/gradle-wrapper.jar # Keep the Gradle wrapper JAR
+!**/src/main/**/build/resources/** # Keep resources needed for Docker build in source modules
+
+# Gradle wrapper
+gradle-wrapper.jar
+gradlew.bat.vmoptions
+gradlew.vmoptions
+
+# Maven
+target/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Docker
+.dockerignore
+!Dockerfile
+!docker-compose.yml
+!**/*.dockerfile
+*.tmp
+
+# Spring Boot devtools
+.spring_boot_devtools/
+
+# Flyway
+flyway_*.log
+
+# Misc
+*.swp
+*.bak
+*.orig
+*.obj
+*.exe
+.project
+.directory
+
+# Created by Gemini CLI - Troubleshooting Log
+TROUBLESHOOTING_*.md
